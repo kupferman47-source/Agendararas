@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { ClinicImage } from './components/ClinicImage';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import {
@@ -29,6 +29,8 @@ const THEME_STYLES: Record<
     boxCountActive: string;
     heading: string;
     card: string;
+    subContainer: string;
+    subItemHover: string;
     action: string;
     focus: string;
   }
@@ -41,6 +43,8 @@ const THEME_STYLES: Record<
     boxCountActive: 'text-white/85',
     heading: 'text-[#8EC9B2]',
     card: 'bg-[#0F1B16] border-[#1F3D32] hover:border-[#4EA684] hover:bg-[#14261F]',
+    subContainer: 'border-t border-[#1F3D32] divide-y divide-[#193228] bg-[#0B1411]',
+    subItemHover: 'hover:bg-[#14261F]',
     action: 'text-[#8EC9B2]',
     focus: 'focus-visible:outline-[#4EA684]',
   },
@@ -52,6 +56,8 @@ const THEME_STYLES: Record<
     boxCountActive: 'text-white/85',
     heading: 'text-[#E5A9BC]',
     card: 'bg-[#1B1015] border-[#3F222E] hover:border-[#C7728C] hover:bg-[#26161D]',
+    subContainer: 'border-t border-[#3F222E] divide-y divide-[#321B25] bg-[#140B0F]',
+    subItemHover: 'hover:bg-[#26161D]',
     action: 'text-[#E5A9BC]',
     focus: 'focus-visible:outline-[#C7728C]',
   },
@@ -63,6 +69,8 @@ const THEME_STYLES: Record<
     boxCountActive: 'text-white/85',
     heading: 'text-[#DFBE9F]',
     card: 'bg-[#1A1410] border-[#423124] hover:border-[#C29570] hover:bg-[#251C16]',
+    subContainer: 'border-t border-[#423124] divide-y divide-[#34261C] bg-[#130E0B]',
+    subItemHover: 'hover:bg-[#251C16]',
     action: 'text-[#DFBE9F]',
     focus: 'focus-visible:outline-[#C29570]',
   },
@@ -74,6 +82,8 @@ const THEME_STYLES: Record<
     boxCountActive: 'text-white/90',
     heading: 'text-[#E8CE74]',
     card: 'bg-[#19160C] border-[#423818] hover:border-[#D4B248] hover:bg-[#241F10]',
+    subContainer: 'border-t border-[#423818] divide-y divide-[#342C13] bg-[#131008]',
+    subItemHover: 'hover:bg-[#241F10]',
     action: 'text-[#E8CE74]',
     focus: 'focus-visible:outline-[#D4B248]',
   },
@@ -85,6 +95,8 @@ const THEME_STYLES: Record<
     boxCountActive: 'text-white/85',
     heading: 'text-[#A6AEA9]',
     card: 'bg-[#131514] border-[#262B28] hover:border-[#6A736E] hover:bg-[#1B1E1D]',
+    subContainer: 'border-t border-[#262B28] divide-y divide-[#1E2220] bg-[#0E100F]',
+    subItemHover: 'hover:bg-[#1B1E1D]',
     action: 'text-[#E6E8E6]',
     focus: 'focus-visible:outline-[#A6AEA9]',
   },
@@ -92,6 +104,7 @@ const THEME_STYLES: Record<
 
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState<boolean>(
     readInitialCookieDismissed
@@ -144,7 +157,7 @@ export default function App() {
           </h1>
 
           <p className="text-sm text-[#A8B0AB] mt-1.5 tracking-[0.01em]">
-            Toque no serviço abaixo para agendar em 1 clique no WhatsApp
+            Escolha o serviço e a cidade que deseja!
           </p>
 
           {/* 4 Colored Category Shortcut Boxes */}
@@ -208,37 +221,114 @@ export default function App() {
                 </h2>
 
                 <div className="space-y-2">
-                  {group.items.map((item) => (
-                    <a
-                      key={item.id}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackSafeLinkClick(item.id)}
-                      className={`group w-full min-h-[54px] px-4 sm:px-5 py-3 rounded-xl border text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${styles.focus} ${styles.card}`}
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-[15px] font-medium leading-snug tracking-[0.01em]">
-                          {item.title}
-                        </span>
-                        {item.hint && (
-                          <span className="block text-xs text-[#A8B0AB] mt-0.5">
-                            {item.hint}
-                          </span>
-                        )}
-                      </span>
+                  {group.items.map((item) => {
+                    if (item.subItems && item.subItems.length > 0) {
+                      const isExpanded = expandedItemId === item.id;
 
-                      <span
-                        className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform duration-150 ${styles.action}`}
+                      return (
+                        <div
+                          key={item.id}
+                          className={`rounded-xl border overflow-hidden transition-colors duration-150 ${styles.card}`}
+                        >
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedItemId((prev) =>
+                                prev === item.id ? null : item.id
+                              )
+                            }
+                            className={`w-full min-h-[54px] px-4 sm:px-5 py-3 text-left text-[#F4F3F0] flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.focus}`}
+                          >
+                            <span className="min-w-0">
+                              <span className="block text-[15px] font-medium leading-snug tracking-[0.01em]">
+                                {item.title}
+                              </span>
+                              {item.hint && (
+                                <span className="block text-xs text-[#A8B0AB] mt-0.5">
+                                  {item.hint}
+                                </span>
+                              )}
+                            </span>
+
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${styles.action}`}
+                            >
+                              <span>
+                                {isExpanded ? 'Ocultar' : item.actionLabel}
+                              </span>
+                              <ChevronDown
+                                className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                                  isExpanded ? 'rotate-180' : ''
+                                }`}
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </button>
+
+                          {isExpanded && (
+                            <div className={styles.subContainer}>
+                              {item.subItems.map((sub) => (
+                                <a
+                                  key={sub.id}
+                                  href={sub.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => trackSafeLinkClick(sub.id)}
+                                  className={`group w-full min-h-[50px] px-4 sm:px-5 py-3 text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.subItemHover} ${styles.focus}`}
+                                >
+                                  <span className="text-sm font-medium tracking-[0.01em]">
+                                    {sub.title}
+                                  </span>
+                                  <span
+                                    className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform duration-150 ${styles.action}`}
+                                  >
+                                    <span>{sub.actionLabel}</span>
+                                    <ArrowUpRight
+                                      className="w-4 h-4 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                  </span>
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackSafeLinkClick(item.id)}
+                        className={`group w-full min-h-[54px] px-4 sm:px-5 py-3 rounded-xl border text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${styles.focus} ${styles.card}`}
                       >
-                        <span>{item.actionLabel}</span>
-                        <ArrowUpRight
-                          className="w-4 h-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </a>
-                  ))}
+                        <span className="min-w-0">
+                          <span className="block text-[15px] font-medium leading-snug tracking-[0.01em]">
+                            {item.title}
+                          </span>
+                          {item.hint && (
+                            <span className="block text-xs text-[#A8B0AB] mt-0.5">
+                              {item.hint}
+                            </span>
+                          )}
+                        </span>
+
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform duration-150 ${styles.action}`}
+                        >
+                          <span>{item.actionLabel}</span>
+                          <ArrowUpRight
+                            className="w-4 h-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </a>
+                    );
+                  })}
                 </div>
               </section>
             );
