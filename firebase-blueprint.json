@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "ButtonStat": {
+      "title": "ButtonStat",
+      "description": "Aggregate click counter for a single tracked link on the Raras Clinic bio-link page.",
+      "type": "object",
+      "properties": {
+        "buttonId": {
+          "type": "string",
+          "description": "Unique identifier matching the document ID and the tracked button ID.",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "count": {
+          "type": "integer",
+          "description": "Total cumulative clicks recorded for this button."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent click or admin reset."
+        }
+      },
+      "required": ["buttonId", "count", "updatedAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Trusted admin allowlist record for clinic owner access control.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified email of the authorized clinic administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Fixed administrative role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/button_stats/{buttonId}": {
+      "schema": { "$ref": "#/entities/ButtonStat" },
+      "description": "Per-button aggregate click counts. Public visitors may strictly increment a known button by +1 via atomic merge; only verified clinic admins may read, list, reset, or delete."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Server-managed administrator allowlist. Client writes are strictly forbidden."
+    }
+  }
+}

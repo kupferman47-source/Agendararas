@@ -1,13 +1,39 @@
-import { useState } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowUpRight,
+  BarChart3,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  LogOut,
+} from 'lucide-react';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import { collection, limit, onSnapshot, query } from 'firebase/firestore';
 import { ClinicImage } from './components/ClinicImage';
+import { OwnerAnalyticsModal } from './components/OwnerAnalyticsModal';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import {
   type CategoryTheme,
   CLINIC_AVATAR,
   DIRECT_LINK_GROUPS,
+  type DirectLinkItem,
+  type DirectSubLinkItem,
   SOCIAL_LINKS,
 } from './data/clinicData';
+import {
+  auth,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  isOwnerUser,
+  OperationType,
+} from './firebase';
+import { recordButtonClick } from './utils/clickTracker';
 import { trackSafeLinkClick } from './utils/metaPixel';
 
 const COOKIE_NOTICE_KEY = 'raras_clinic_cookie_notice_v1';
@@ -147,8 +173,73 @@ export default function App() {
     null
   );
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [showInlineCounters, setShowInlineCounters] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [clickCounts, setClickCounts] = useState<Record<string, number>>({});
+  const [statsError, setStatsError] = useState<string | null>(null);
   const [cookieDismissed, setCookieDismissed] = useState<boolean>(
     readInitialCookieDismissed
+  );
+
+  const isOwner = isOwnerUser(user);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('painel') === '1' || params.get('admin') === '1') {
+      setAnalyticsOpen(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+      if (!isOwnerUser(nextUser)) {
+        setClickCounts({});
+        setStatsError(null);
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!authReady || !isOwner) return;
+
+    const statsQuery = query(collection(db, 'button_stats'), limit(100));
+    const unsubscribe = onSnapshot(
+      statsQuery,
+      (snapshot) => {
+        const nextCounts: Record<string, number> = {};
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (typeof data.count === 'number') {
+            nextCounts[docSnap.id] = data.count;
+          }
+        });
+        setClickCounts(nextCounts);
+        setStatsError(null);
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, 'button_stats');
+        } catch {
+          setStatsError(
+            'Não foi possível carregar os contadores agora. Tente recarregar a página.'
+          );
+        }
+      }
+    );
+
+    return unsubscribe;
+  }, [authReady, isOwner]);
+
+  const totalOwnerClicks = useMemo(
+    () => Object.values(clickCounts).reduce((sum, count) => sum + count, 0),
+    [clickCounts]
   );
 
   const serviceCategories = DIRECT_LINK_GROUPS.filter(
@@ -164,6 +255,73 @@ export default function App() {
 
   function handleCategoryClick(categoryId: string) {
     setSelectedCategory((prev) => (prev === categoryId ? null : categoryId));
+  }
+
+  function handleDestinationClick(buttonId: string) {
+    trackSafeLinkClick(buttonId);
+    void recordButtonClick(buttonId);
+  }
+
+  function getSubItemClickTotal(sub: DirectSubLinkItem): number {
+    if (sub.cityLinks && sub.cityLinks.length > 0) {
+      return sub.cityLinks.reduce(
+        (sum, cityLink) => sum + (clickCounts[cityLink.id] ?? 0),
+        0
+      );
+    }
+    return clickCounts[sub.id] ?? 0;
+  }
+
+  function getItemClickTotal(item: DirectLinkItem): number {
+    if (item.subItems && item.subItems.length > 0) {
+      return item.subItems.reduce(
+        (sum, sub) => sum + getSubItemClickTotal(sub),
+        0
+      );
+    }
+    return clickCounts[item.id] ?? 0;
+  }
+
+  function getCategoryClickTotal(groupId: string): number {
+    const group = DIRECT_LINK_GROUPS.find((entry) => entry.id === groupId);
+    if (!group) return 0;
+    return group.items.reduce((sum, item) => sum + getItemClickTotal(item), 0);
+  }
+
+  async function handleOwnerSignIn() {
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/popup-closed-by-user') {
+        setAuthError(null);
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `Este domínio (${window.location.hostname}) precisa ser adicionado em Domínios Autorizados no Firebase Authentication para fazer login por aqui.`
+        );
+      } else {
+        setAuthError(
+          'Não foi possível concluir o login com o Google. Tente novamente.'
+        );
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleOwnerSignOut() {
+    setAuthError(null);
+    try {
+      await signOut(auth);
+      setAnalyticsOpen(false);
+    } catch {
+      setAuthError('Não foi possível sair da conta.');
+    }
   }
 
   function handleDismissCookieNotice() {
@@ -196,6 +354,65 @@ export default function App() {
           cookieDismissed ? 'pb-14 sm:pb-16' : 'pb-24 sm:pb-24'
         }`}
       >
+        {/* Owner-only Private Analytics Bar (hidden from all visitors) */}
+        {isOwner && (
+          <div className="mb-6 rounded-xl border border-[#2F6350] bg-[#10211A]/95 backdrop-blur-xs px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.75)]">
+            <div className="flex items-center gap-2 min-w-0">
+              <BarChart3
+                className="w-4 h-4 text-[#8ED6B8] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-xs font-semibold text-[#EBF8F2] truncate">
+                Só você vê ·{' '}
+                <span className="tabular-nums text-[#9CD7BE]">
+                  {totalOwnerClicks}{' '}
+                  {totalOwnerClicks === 1 ? 'clique' : 'cliques'}
+                </span>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setAnalyticsOpen(true)}
+                className="px-2.5 py-1 rounded-lg bg-[#21614A] hover:bg-[#29755A] text-[11px] font-semibold text-white transition-colors cursor-pointer"
+              >
+                Ver ranking
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowInlineCounters((prev) => !prev)}
+                aria-label={
+                  showInlineCounters
+                    ? 'Ocultar números nos botões'
+                    : 'Mostrar números nos botões'
+                }
+                title={
+                  showInlineCounters
+                    ? 'Ocultar números nos botões'
+                    : 'Mostrar números nos botões'
+                }
+                className="p-1.5 rounded-lg border border-[#2F6350] bg-[#142B22] hover:bg-[#1B3A2E] text-[#A6DEC6] hover:text-white transition-colors cursor-pointer"
+              >
+                {showInlineCounters ? (
+                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleOwnerSignOut()}
+                aria-label="Sair do modo privado"
+                title="Sair do modo privado"
+                className="p-1.5 rounded-lg border border-[#2F6350] bg-[#142B22] hover:bg-[#1B3A2E] text-[#A6DEC6] hover:text-white transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Brand Header */}
         <header className="text-center">
           <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full overflow-hidden border border-[#3E352B] bg-[#181614]">
@@ -256,6 +473,11 @@ export default function App() {
                   >
                     {count} {count === 1 ? singular : plural}
                   </span>
+                  {isOwner && showInlineCounters && (
+                    <span className="mt-1 text-[10px] font-semibold tabular-nums text-white/90 bg-black/35 border border-white/15 rounded px-1.5 py-0.5 leading-none">
+                      {getCategoryClickTotal(category.id)} clq
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -318,18 +540,28 @@ export default function App() {
                               )}
                             </span>
 
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
-                            >
-                              <span>
-                                {isExpanded ? 'Ocultar' : item.actionLabel}
+                            <span className="flex items-center gap-2 shrink-0">
+                              {isOwner && showInlineCounters && (
+                                <span
+                                  title="Cliques acumulados"
+                                  className="px-2 py-1 rounded-md bg-black/45 border border-white/15 text-[11px] font-semibold tabular-nums text-[#E6F4EC] whitespace-nowrap"
+                                >
+                                  {getItemClickTotal(item)}
+                                </span>
+                              )}
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
+                              >
+                                <span>
+                                  {isExpanded ? 'Ocultar' : item.actionLabel}
+                                </span>
+                                <ChevronDown
+                                  className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                                    isExpanded ? 'rotate-180' : ''
+                                  }`}
+                                  aria-hidden="true"
+                                />
                               </span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
-                                  isExpanded ? 'rotate-180' : ''
-                                }`}
-                                aria-hidden="true"
-                              />
                             </span>
                           </button>
 
@@ -355,20 +587,32 @@ export default function App() {
                                         <span className="text-sm font-medium leading-snug tracking-[0.01em]">
                                           {sub.title}
                                         </span>
-                                        <span
-                                          className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${styles.action}`}
-                                        >
-                                          <span>
-                                            {isSubExpanded
-                                              ? 'Ocultar'
-                                              : 'Escolher cidade'}
+                                        <span className="flex items-center gap-2 shrink-0">
+                                          {isOwner && showInlineCounters && (
+                                            <span
+                                              title="Cliques acumulados"
+                                              className="px-1.5 py-0.5 rounded bg-black/50 border border-white/15 text-[11px] font-semibold tabular-nums text-[#E6F4EC]"
+                                            >
+                                              {getSubItemClickTotal(sub)}
+                                            </span>
+                                          )}
+                                          <span
+                                            className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${styles.action}`}
+                                          >
+                                            <span>
+                                              {isSubExpanded
+                                                ? 'Ocultar'
+                                                : 'Escolher cidade'}
+                                            </span>
+                                            <ChevronDown
+                                              className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                                                isSubExpanded
+                                                  ? 'rotate-180'
+                                                  : ''
+                                              }`}
+                                              aria-hidden="true"
+                                            />
                                           </span>
-                                          <ChevronDown
-                                            className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
-                                              isSubExpanded ? 'rotate-180' : ''
-                                            }`}
-                                            aria-hidden="true"
-                                          />
                                         </span>
                                       </button>
 
@@ -381,21 +625,36 @@ export default function App() {
                                               target="_blank"
                                               rel="noopener noreferrer"
                                               onClick={() =>
-                                                trackSafeLinkClick(cityLink.id)
+                                                handleDestinationClick(
+                                                  cityLink.id
+                                                )
                                               }
                                               className={`group w-full min-h-[48px] pl-7 pr-4 sm:pl-8 sm:pr-5 py-2.5 text-[#E8F2FC] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.subItemHover} ${styles.focus}`}
                                             >
                                               <span className="text-xs sm:text-sm font-medium tracking-[0.01em]">
                                                 {cityLink.city}
                                               </span>
-                                              <span
-                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
-                                              >
-                                                <span>Saiba mais</span>
-                                                <ArrowUpRight
-                                                  className="w-3.5 h-3.5 shrink-0"
-                                                  aria-hidden="true"
-                                                />
+                                              <span className="flex items-center gap-2 shrink-0">
+                                                {isOwner &&
+                                                  showInlineCounters && (
+                                                    <span
+                                                      title="Cliques nesta cidade"
+                                                      className="px-1.5 py-0.5 rounded bg-black/50 border border-white/15 text-[11px] font-semibold tabular-nums text-[#E6F4EC]"
+                                                    >
+                                                      {clickCounts[
+                                                        cityLink.id
+                                                      ] ?? 0}
+                                                    </span>
+                                                  )}
+                                                <span
+                                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
+                                                >
+                                                  <span>Saiba mais</span>
+                                                  <ArrowUpRight
+                                                    className="w-3.5 h-3.5 shrink-0"
+                                                    aria-hidden="true"
+                                                  />
+                                                </span>
                                               </span>
                                             </a>
                                           ))}
@@ -411,20 +670,32 @@ export default function App() {
                                     href={sub.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    onClick={() => trackSafeLinkClick(sub.id)}
+                                    onClick={() =>
+                                      handleDestinationClick(sub.id)
+                                    }
                                     className={`group w-full min-h-[52px] px-4 sm:px-5 py-3 text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.subItemHover} ${styles.focus}`}
                                   >
                                     <span className="text-sm font-medium tracking-[0.01em]">
                                       {sub.title}
                                     </span>
-                                    <span
-                                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
-                                    >
-                                      <span>{sub.actionLabel}</span>
-                                      <ArrowUpRight
-                                        className="w-3.5 h-3.5 shrink-0"
-                                        aria-hidden="true"
-                                      />
+                                    <span className="flex items-center gap-2 shrink-0">
+                                      {isOwner && showInlineCounters && (
+                                        <span
+                                          title="Cliques nesta cidade"
+                                          className="px-1.5 py-0.5 rounded bg-black/50 border border-white/15 text-[11px] font-semibold tabular-nums text-[#E6F4EC]"
+                                        >
+                                          {clickCounts[sub.id] ?? 0}
+                                        </span>
+                                      )}
+                                      <span
+                                        className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
+                                      >
+                                        <span>{sub.actionLabel}</span>
+                                        <ArrowUpRight
+                                          className="w-3.5 h-3.5 shrink-0"
+                                          aria-hidden="true"
+                                        />
+                                      </span>
                                     </span>
                                   </a>
                                 );
@@ -441,7 +712,7 @@ export default function App() {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => trackSafeLinkClick(item.id)}
+                        onClick={() => handleDestinationClick(item.id)}
                         className={`group w-full min-h-[58px] px-4 sm:px-5 py-3.5 rounded-xl border text-[#F7F6F3] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${styles.focus} ${styles.card}`}
                       >
                         <span className="min-w-0">
@@ -455,14 +726,24 @@ export default function App() {
                           )}
                         </span>
 
-                        <span
-                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
-                        >
-                          <span>{item.actionLabel}</span>
-                          <ArrowUpRight
-                            className="w-3.5 h-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
+                        <span className="flex items-center gap-2 shrink-0">
+                          {isOwner && showInlineCounters && (
+                            <span
+                              title="Cliques acumulados"
+                              className="px-2 py-1 rounded-md bg-black/45 border border-white/15 text-[11px] font-semibold tabular-nums text-[#E6F4EC] whitespace-nowrap"
+                            >
+                              {clickCounts[item.id] ?? 0}
+                            </span>
+                          )}
+                          <span
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
+                          >
+                            <span>{item.actionLabel}</span>
+                            <ArrowUpRight
+                              className="w-3.5 h-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                          </span>
                         </span>
                       </a>
                     );
@@ -476,18 +757,30 @@ export default function App() {
         {/* Quiet Social & Privacy Footer */}
         <footer className="mt-10 pt-6 border-t border-[#1F2321] text-center space-y-3">
           <div className="flex items-center justify-center gap-6 text-xs font-medium">
-            {SOCIAL_LINKS.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#E6E8E6] underline underline-offset-4 decoration-[#4D5550] hover:text-white hover:decoration-white transition-colors whitespace-nowrap"
-              >
-                <span>{social.label}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              </a>
-            ))}
+            {SOCIAL_LINKS.map((social) => {
+              const socialId = `social-${social.label.toLowerCase()}`;
+              return (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => handleDestinationClick(socialId)}
+                  className="inline-flex items-center gap-1 text-[#E6E8E6] underline underline-offset-4 decoration-[#4D5550] hover:text-white hover:decoration-white transition-colors whitespace-nowrap"
+                >
+                  <span>{social.label}</span>
+                  {isOwner && showInlineCounters && (
+                    <span className="no-underline text-[11px] font-semibold tabular-nums text-[#9CD7BE]">
+                      ({clickCounts[socialId] ?? 0})
+                    </span>
+                  )}
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })}
           </div>
 
           <p className="text-[11px] text-[#8D9691]">
@@ -498,6 +791,14 @@ export default function App() {
               className="underline underline-offset-2 text-[#A8B0AB] hover:text-[#F4F3F0] transition-colors cursor-pointer"
             >
               Política de Privacidade
+            </button>{' '}
+            ·{' '}
+            <button
+              type="button"
+              onClick={() => setAnalyticsOpen(true)}
+              className="underline underline-offset-2 text-[#8D9691] hover:text-[#F4F3F0] transition-colors cursor-pointer"
+            >
+              {isOwner ? 'Ranking de Cliques' : 'Acesso restrito'}
             </button>
           </p>
         </footer>
@@ -535,6 +836,19 @@ export default function App() {
       <PrivacyPolicyModal
         isOpen={privacyOpen}
         onClose={() => setPrivacyOpen(false)}
+      />
+
+      <OwnerAnalyticsModal
+        isOpen={analyticsOpen}
+        onClose={() => setAnalyticsOpen(false)}
+        user={user}
+        isOwner={isOwner}
+        authLoading={authLoading}
+        authError={authError}
+        onSignIn={handleOwnerSignIn}
+        onSignOut={handleOwnerSignOut}
+        clickCounts={clickCounts}
+        statsError={statsError}
       />
     </div>
   );

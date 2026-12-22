@@ -1,0 +1,140 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 80 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isKnownButtonId(id) {
+      return id in [
+        // Podologia
+        'podologia-paraiso',
+        'podologia-palmas',
+        'podologia-porto-nacional',
+        'podologia-infantil-paraiso',
+        'podologia-infantil-palmas',
+        'podologia-infantil-porto-nacional',
+        'podoprofilaxia-paraiso',
+        'podoprofilaxia-palmas',
+        'verruga-plantar-palmas',
+        'verruga-plantar-porto-nacional',
+        'verruga-plantar-paraiso',
+        // Facial
+        'limpeza-de-pele-paraiso',
+        'limpeza-de-pele-palmas',
+        'dermaplaning-palmas',
+        'dermaplaning-paraiso',
+        'design-sobrancelhas-paraiso',
+        'extensao-de-cilios-paraiso',
+        // Corporal
+        'depilacao-feminina-paraiso',
+        'depilacao-masculina-paraiso',
+        'massagem-relaxante-palmas',
+        'massagem-relaxante-paraiso',
+        'massagem-terapeutica-palmas',
+        'massagem-terapeutica-paraiso',
+        'massagem-com-ventosa-palmas',
+        'massagem-com-ventosa-paraiso',
+        // Unhas
+        'manicure-pedicure-palmas',
+        'manicure-pedicure-paraiso',
+        // Cursos
+        'curso-podologia-iniciante-paraiso',
+        'curso-podologia-iniciante-palmas',
+        'curso-podologia-avancado-paraiso',
+        'curso-podologia-avancado-palmas',
+        'curso-manicure-pedicure-paraiso',
+        'curso-manicure-pedicure-palmas',
+        'curso-depilacao-paraiso',
+        'curso-depilacao-palmas',
+        'curso-extensao-cilios-paraiso',
+        'curso-extensao-cilios-palmas',
+        'curso-massagem-paraiso',
+        'curso-massagem-palmas',
+        'curso-dermaplaning-facial-paraiso',
+        'curso-dermaplaning-facial-palmas',
+        // Avaliações & Social
+        'avaliacoes',
+        'social-instagram'
+      ];
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'kupferman47@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Pillar 2: Validation Blueprint for ButtonStat
+    function isValidButtonStat(data, docId) {
+      return data.keys().hasAll(['buttonId', 'count', 'updatedAt']) &&
+        data.keys().hasOnly(['buttonId', 'count', 'updatedAt']) &&
+        data.buttonId is string &&
+        data.buttonId.size() >= 2 &&
+        data.buttonId.size() <= 80 &&
+        data.buttonId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.buttonId == docId &&
+        data.count is int &&
+        data.count >= 0 &&
+        data.count <= 10000000 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Button click statistics:
+    // - Reads & deletes: strictly restricted to verified clinic admin.
+    // - Creates & updates: public visitors can strictly initialize a known button at count=1
+    //   or increment by +1 via atomic setDoc(..., { merge: true }).
+    // - Admin may also reset count to 0.
+    match /button_stats/{buttonId} {
+      allow get: if isAdmin() && isValidId(buttonId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(buttonId) &&
+        isKnownButtonId(buttonId) &&
+        isValidButtonStat(incoming(), buttonId) &&
+        incoming().count == 1 &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(buttonId) &&
+        isKnownButtonId(buttonId) &&
+        isValidButtonStat(incoming(), buttonId) &&
+        incoming().buttonId == existing().buttonId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']) && (
+          // Action: Public click increment (+1 only)
+          (incoming().count == existing().count + 1) ||
+          // Action: Admin counter reset to zero
+          (isAdmin() && incoming().count == 0)
+        );
+
+      allow delete: if isAdmin() && isValidId(buttonId);
+    }
+
+    // Admin allowlist collection (server-managed only; no client writes)
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
