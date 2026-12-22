@@ -1,10 +1,21 @@
-export type CategoryTheme = 'verde' | 'rosa' | 'marrom' | 'amarelo' | 'neutro';
+export type CategoryTheme =
+  | 'verde'
+  | 'rosa'
+  | 'marrom'
+  | 'amarelo'
+  | 'azul'
+  | 'neutro';
 
 export interface DirectSubLinkItem {
   id: string;
   title: string;
-  href: string;
-  actionLabel: string;
+  href?: string;
+  actionLabel?: string;
+  cityLinks?: {
+    id: string;
+    city: string;
+    href: string;
+  }[];
 }
 
 export interface DirectLinkItem {
@@ -22,6 +33,9 @@ export interface DirectLinkGroup {
   shortLabel: string;
   theme: CategoryTheme;
   isServiceCategory?: boolean;
+  displayCount?: number;
+  itemUnitSingular?: string;
+  itemUnitPlural?: string;
   items: DirectLinkItem[];
 }
 
@@ -200,38 +214,24 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
         ],
       },
       {
-        id: 'design-sobrancelhas-cidades',
+        id: 'design-sobrancelhas-paraiso',
         title: 'Design de Sobrancelhas',
         hint: 'Apenas Paraíso (TO)',
-        actionLabel: 'Escolher cidade',
-        subItems: [
-          {
-            id: 'design-sobrancelhas-paraiso',
-            title: 'Paraíso (TO)',
-            href: waLink(
-              WA_PARAISO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Design de Sobrancelhas em Paraíso do Tocantins.'
-            ),
-            actionLabel: 'Agendar',
-          },
-        ],
+        href: waLink(
+          WA_PARAISO,
+          'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Design de Sobrancelhas em Paraíso do Tocantins.'
+        ),
+        actionLabel: 'Agendar',
       },
       {
-        id: 'extensao-de-cilios-cidades',
+        id: 'extensao-de-cilios-paraiso',
         title: 'Extensão de Cílios',
         hint: 'Apenas Paraíso (TO)',
-        actionLabel: 'Escolher cidade',
-        subItems: [
-          {
-            id: 'extensao-de-cilios-paraiso',
-            title: 'Paraíso (TO)',
-            href: waLink(
-              WA_PARAISO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Extensão de Cílios em Paraíso do Tocantins.'
-            ),
-            actionLabel: 'Agendar',
-          },
-        ],
+        href: waLink(
+          WA_PARAISO,
+          'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Extensão de Cílios em Paraíso do Tocantins.'
+        ),
+        actionLabel: 'Agendar',
       },
     ],
   },
@@ -243,38 +243,24 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
     isServiceCategory: true,
     items: [
       {
-        id: 'depilacao-feminina-cidades',
+        id: 'depilacao-feminina-paraiso',
         title: 'Depilação com Cera — Feminina',
         hint: 'Apenas Paraíso (TO)',
-        actionLabel: 'Escolher cidade',
-        subItems: [
-          {
-            id: 'depilacao-feminina-paraiso',
-            title: 'Paraíso (TO)',
-            href: waLink(
-              WA_PARAISO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Depilação com Cera Feminina em Paraíso do Tocantins.'
-            ),
-            actionLabel: 'Agendar',
-          },
-        ],
+        href: waLink(
+          WA_PARAISO,
+          'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Depilação com Cera Feminina em Paraíso do Tocantins.'
+        ),
+        actionLabel: 'Agendar',
       },
       {
-        id: 'depilacao-masculina-cidades',
+        id: 'depilacao-masculina-paraiso',
         title: 'Depilação com Cera — Masculina',
         hint: 'Apenas Paraíso (TO)',
-        actionLabel: 'Escolher cidade',
-        subItems: [
-          {
-            id: 'depilacao-masculina-paraiso',
-            title: 'Paraíso (TO)',
-            href: waLink(
-              WA_PARAISO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Depilação com Cera Masculina em Paraíso do Tocantins.'
-            ),
-            actionLabel: 'Agendar',
-          },
-        ],
+        href: waLink(
+          WA_PARAISO,
+          'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Depilação com Cera Masculina em Paraíso do Tocantins.'
+        ),
+        actionLabel: 'Agendar',
       },
       {
         id: 'massagem-relaxante-cidades',
@@ -386,6 +372,180 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
               'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Manicure e Pedicure em Paraíso do Tocantins.'
             ),
             actionLabel: 'Agendar',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cursos',
+    label: 'Cursos · Raras Clinic Academy',
+    shortLabel: 'Cursos',
+    theme: 'azul',
+    isServiceCategory: true,
+    displayCount: 6,
+    itemUnitSingular: 'curso',
+    itemUnitPlural: 'cursos',
+    items: [
+      {
+        id: 'cursos-profissionalizantes',
+        title: 'Cursos Profissionalizantes',
+        hint: 'Paraíso · Palmas — Podologia, Manicure, Depilação, Cílios, Massagem e Dermaplaning',
+        actionLabel: 'Ver cursos',
+        subItems: [
+          {
+            id: 'curso-podologia-iniciante',
+            title: 'Curso de Podologia — Iniciante (do zero)',
+            cityLinks: [
+              {
+                id: 'curso-podologia-iniciante-paraiso',
+                city: 'Paraíso (TO)',
+                href: waLink(
+                  WA_PARAISO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Podologia Iniciante (do zero) em Paraíso do Tocantins.'
+                ),
+              },
+              {
+                id: 'curso-podologia-iniciante-palmas',
+                city: 'Palmas (TO)',
+                href: waLink(
+                  WA_PALMAS_PORTO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Podologia Iniciante (do zero) em Palmas.'
+                ),
+              },
+            ],
+          },
+          {
+            id: 'curso-podologia-avancado',
+            title: 'Curso de Podologia — Avançado (quem já atua)',
+            cityLinks: [
+              {
+                id: 'curso-podologia-avancado-paraiso',
+                city: 'Paraíso (TO)',
+                href: waLink(
+                  WA_PARAISO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Podologia Avançado (para quem já atua) em Paraíso do Tocantins.'
+                ),
+              },
+              {
+                id: 'curso-podologia-avancado-palmas',
+                city: 'Palmas (TO)',
+                href: waLink(
+                  WA_PALMAS_PORTO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Podologia Avançado (para quem já atua) em Palmas.'
+                ),
+              },
+            ],
+          },
+          {
+            id: 'curso-manicure-pedicure',
+            title: 'Curso de Manicure e Pedicure',
+            cityLinks: [
+              {
+                id: 'curso-manicure-pedicure-paraiso',
+                city: 'Paraíso (TO)',
+                href: waLink(
+                  WA_PARAISO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Manicure e Pedicure em Paraíso do Tocantins.'
+                ),
+              },
+              {
+                id: 'curso-manicure-pedicure-palmas',
+                city: 'Palmas (TO)',
+                href: waLink(
+                  WA_PALMAS_PORTO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Manicure e Pedicure em Palmas.'
+                ),
+              },
+            ],
+          },
+          {
+            id: 'curso-depilacao',
+            title: 'Curso de Depilação',
+            cityLinks: [
+              {
+                id: 'curso-depilacao-paraiso',
+                city: 'Paraíso (TO)',
+                href: waLink(
+                  WA_PARAISO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Depilação em Paraíso do Tocantins.'
+                ),
+              },
+              {
+                id: 'curso-depilacao-palmas',
+                city: 'Palmas (TO)',
+                href: waLink(
+                  WA_PALMAS_PORTO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Depilação em Palmas.'
+                ),
+              },
+            ],
+          },
+          {
+            id: 'curso-extensao-cilios',
+            title: 'Curso de Extensão de Cílios',
+            cityLinks: [
+              {
+                id: 'curso-extensao-cilios-paraiso',
+                city: 'Paraíso (TO)',
+                href: waLink(
+                  WA_PARAISO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Extensão de Cílios em Paraíso do Tocantins.'
+                ),
+              },
+              {
+                id: 'curso-extensao-cilios-palmas',
+                city: 'Palmas (TO)',
+                href: waLink(
+                  WA_PALMAS_PORTO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Extensão de Cílios em Palmas.'
+                ),
+              },
+            ],
+          },
+          {
+            id: 'curso-massagem',
+            title: 'Curso de Massagem',
+            cityLinks: [
+              {
+                id: 'curso-massagem-paraiso',
+                city: 'Paraíso (TO)',
+                href: waLink(
+                  WA_PARAISO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Massagem em Paraíso do Tocantins.'
+                ),
+              },
+              {
+                id: 'curso-massagem-palmas',
+                city: 'Palmas (TO)',
+                href: waLink(
+                  WA_PALMAS_PORTO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Massagem em Palmas.'
+                ),
+              },
+            ],
+          },
+          {
+            id: 'curso-dermaplaning-facial',
+            title: 'Curso de Dermaplaning Facial',
+            cityLinks: [
+              {
+                id: 'curso-dermaplaning-facial-paraiso',
+                city: 'Paraíso (TO)',
+                href: waLink(
+                  WA_PARAISO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Dermaplaning Facial em Paraíso do Tocantins.'
+                ),
+              },
+              {
+                id: 'curso-dermaplaning-facial-palmas',
+                city: 'Palmas (TO)',
+                href: waLink(
+                  WA_PALMAS_PORTO,
+                  'Olá, tudo bem? Vim pelo Instagram da Raras Clinic e gostaria de informações sobre o Curso de Dermaplaning Facial em Palmas.'
+                ),
+              },
+            ],
           },
         ],
       },

@@ -32,79 +32,120 @@ const THEME_STYLES: Record<
     subContainer: string;
     subItemHover: string;
     action: string;
+    actionBox: string;
     focus: string;
   }
 > = {
   verde: {
     boxIdle:
-      'bg-[#10201A] border-[#23473A] text-[#E1F3EB] hover:border-[#4EA684] hover:bg-[#152B23]',
-    boxActive: 'bg-[#1F5944] border-[#4EA684] text-white',
-    boxCountIdle: 'text-[#8EC9B2]',
-    boxCountActive: 'text-white/85',
-    heading: 'text-[#8EC9B2]',
-    card: 'bg-[#0F1B16] border-[#1F3D32] hover:border-[#4EA684] hover:bg-[#14261F]',
-    subContainer: 'border-t border-[#1F3D32] divide-y divide-[#193228] bg-[#0B1411]',
-    subItemHover: 'hover:bg-[#14261F]',
-    action: 'text-[#8EC9B2]',
-    focus: 'focus-visible:outline-[#4EA684]',
+      'bg-[#132920]/95 backdrop-blur-xs border-[#2F6350] text-[#EBF8F2] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#63C09C] hover:bg-[#19362B]',
+    boxActive:
+      'bg-[#21614A] border-[#72CFA9] text-white shadow-[0_8px_22px_-6px_rgba(0,0,0,0.75)]',
+    boxCountIdle: 'text-[#9CD7BE]',
+    boxCountActive: 'text-white/90',
+    heading: 'text-[#9CD7BE]',
+    card: 'bg-[#12241D]/95 backdrop-blur-xs border-[#2B5847] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#63C09C] hover:bg-[#173026]',
+    subContainer:
+      'border-t border-[#285242] divide-y divide-[#1E3F32] bg-[#0B1712]/98',
+    subItemHover: 'hover:bg-[#162D24]',
+    action: 'text-[#A6DEC6]',
+    actionBox:
+      'bg-[#1A392D] border-[#35705A] text-[#C6F0DD] group-hover:bg-[#23503F] group-hover:border-[#63C09C] group-hover:text-white',
+    focus: 'focus-visible:outline-[#63C09C]',
   },
   rosa: {
     boxIdle:
-      'bg-[#221319] border-[#4A2736] text-[#F6E0E7] hover:border-[#C7728C] hover:bg-[#2E1A22]',
-    boxActive: 'bg-[#82364E] border-[#C7728C] text-white',
-    boxCountIdle: 'text-[#E5A9BC]',
-    boxCountActive: 'text-white/85',
-    heading: 'text-[#E5A9BC]',
-    card: 'bg-[#1B1015] border-[#3F222E] hover:border-[#C7728C] hover:bg-[#26161D]',
-    subContainer: 'border-t border-[#3F222E] divide-y divide-[#321B25] bg-[#140B0F]',
-    subItemHover: 'hover:bg-[#26161D]',
-    action: 'text-[#E5A9BC]',
-    focus: 'focus-visible:outline-[#C7728C]',
+      'bg-[#2A1720]/95 backdrop-blur-xs border-[#65344A] text-[#FCEBF0] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#DE8AA4] hover:bg-[#371E2A]',
+    boxActive:
+      'bg-[#8E3A54] border-[#E89AB2] text-white shadow-[0_8px_22px_-6px_rgba(0,0,0,0.75)]',
+    boxCountIdle: 'text-[#F0B8C9]',
+    boxCountActive: 'text-white/90',
+    heading: 'text-[#F0B8C9]',
+    card: 'bg-[#24141B]/95 backdrop-blur-xs border-[#592E42] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#DE8AA4] hover:bg-[#311B25]',
+    subContainer:
+      'border-t border-[#522A3C] divide-y divide-[#3F202E] bg-[#160C11]/98',
+    subItemHover: 'hover:bg-[#2C1821]',
+    action: 'text-[#F3C0CF]',
+    actionBox:
+      'bg-[#3A1E2B] border-[#733B55] text-[#F9D6E0] group-hover:bg-[#52293C] group-hover:border-[#DE8AA4] group-hover:text-white',
+    focus: 'focus-visible:outline-[#DE8AA4]',
   },
   marrom: {
     boxIdle:
-      'bg-[#221913] border-[#4D3929] text-[#F4E6D9] hover:border-[#C29570] hover:bg-[#2D2119]',
-    boxActive: 'bg-[#7D573A] border-[#C29570] text-white',
-    boxCountIdle: 'text-[#DFBE9F]',
-    boxCountActive: 'text-white/85',
-    heading: 'text-[#DFBE9F]',
-    card: 'bg-[#1A1410] border-[#423124] hover:border-[#C29570] hover:bg-[#251C16]',
-    subContainer: 'border-t border-[#423124] divide-y divide-[#34261C] bg-[#130E0B]',
-    subItemHover: 'hover:bg-[#251C16]',
-    action: 'text-[#DFBE9F]',
-    focus: 'focus-visible:outline-[#C29570]',
+      'bg-[#2A1F17]/95 backdrop-blur-xs border-[#694E38] text-[#FAF0E6] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#D7AB86] hover:bg-[#38291E]',
+    boxActive:
+      'bg-[#875E3E] border-[#E0B794] text-white shadow-[0_8px_22px_-6px_rgba(0,0,0,0.75)]',
+    boxCountIdle: 'text-[#E9CAAE]',
+    boxCountActive: 'text-white/90',
+    heading: 'text-[#E9CAAE]',
+    card: 'bg-[#231A14]/95 backdrop-blur-xs border-[#5D4431] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#D7AB86] hover:bg-[#30241B]',
+    subContainer:
+      'border-t border-[#543E2D] divide-y divide-[#402E21] bg-[#16100C]/98',
+    subItemHover: 'hover:bg-[#2B2018]',
+    action: 'text-[#EED0B5]',
+    actionBox:
+      'bg-[#3B2B1F] border-[#785940] text-[#F6DFC9] group-hover:bg-[#523B2A] group-hover:border-[#D7AB86] group-hover:text-white',
+    focus: 'focus-visible:outline-[#D7AB86]',
   },
   amarelo: {
     boxIdle:
-      'bg-[#211D0E] border-[#4F431B] text-[#FAF0C8] hover:border-[#D4B248] hover:bg-[#2C2612]',
-    boxActive: 'bg-[#7C6115] border-[#DEC05A] text-white',
-    boxCountIdle: 'text-[#E8CE74]',
-    boxCountActive: 'text-white/90',
-    heading: 'text-[#E8CE74]',
-    card: 'bg-[#19160C] border-[#423818] hover:border-[#D4B248] hover:bg-[#241F10]',
-    subContainer: 'border-t border-[#423818] divide-y divide-[#342C13] bg-[#131008]',
-    subItemHover: 'hover:bg-[#241F10]',
-    action: 'text-[#E8CE74]',
-    focus: 'focus-visible:outline-[#D4B248]',
+      'bg-[#282210]/95 backdrop-blur-xs border-[#6A5A24] text-[#FDF6D8] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#E5C45C] hover:bg-[#362E15]',
+    boxActive:
+      'bg-[#8A6C17] border-[#EED06E] text-white shadow-[0_8px_22px_-6px_rgba(0,0,0,0.75)]',
+    boxCountIdle: 'text-[#F1D882]',
+    boxCountActive: 'text-white/95',
+    heading: 'text-[#F1D882]',
+    card: 'bg-[#211C0E]/95 backdrop-blur-xs border-[#5E5020] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#E5C45C] hover:bg-[#2E2713]',
+    subContainer:
+      'border-t border-[#54471C] divide-y divide-[#3F3515] bg-[#151208]/98',
+    subItemHover: 'hover:bg-[#292311]',
+    action: 'text-[#F5DE8E]',
+    actionBox:
+      'bg-[#383015] border-[#786629] text-[#FAF0C2] group-hover:bg-[#4F431D] group-hover:border-[#E5C45C] group-hover:text-white',
+    focus: 'focus-visible:outline-[#E5C45C]',
+  },
+  azul: {
+    boxIdle:
+      'bg-[#132030]/95 backdrop-blur-xs border-[#335378] text-[#ECF4FD] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#78B0E6] hover:bg-[#192B40]',
+    boxActive:
+      'bg-[#235485] border-[#88BCEE] text-white shadow-[0_8px_22px_-6px_rgba(0,0,0,0.75)]',
+    boxCountIdle: 'text-[#A9CEF2]',
+    boxCountActive: 'text-white/95',
+    heading: 'text-[#A9CEF2]',
+    card: 'bg-[#101B28]/95 backdrop-blur-xs border-[#2B4869] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#78B0E6] hover:bg-[#172638]',
+    subContainer:
+      'border-t border-[#26415E] divide-y divide-[#1D324A] bg-[#0B121B]/98',
+    subItemHover: 'hover:bg-[#152435]',
+    action: 'text-[#B2D4F5]',
+    actionBox:
+      'bg-[#1A2D42] border-[#3B618C] text-[#D2E6FA] group-hover:bg-[#24405E] group-hover:border-[#78B0E6] group-hover:text-white',
+    focus: 'focus-visible:outline-[#78B0E6]',
   },
   neutro: {
     boxIdle:
-      'bg-[#141615] border-[#2A2F2C] text-[#F4F3F0] hover:border-[#6A736E] hover:bg-[#1C1F1E]',
-    boxActive: 'bg-[#2A2F2C] border-[#7D8782] text-white',
-    boxCountIdle: 'text-[#A6AEA9]',
-    boxCountActive: 'text-white/85',
-    heading: 'text-[#A6AEA9]',
-    card: 'bg-[#131514] border-[#262B28] hover:border-[#6A736E] hover:bg-[#1B1E1D]',
-    subContainer: 'border-t border-[#262B28] divide-y divide-[#1E2220] bg-[#0E100F]',
-    subItemHover: 'hover:bg-[#1B1E1D]',
+      'bg-[#191C1B]/95 backdrop-blur-xs border-[#3A413D] text-[#F4F3F0] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#85908A] hover:bg-[#222625]',
+    boxActive:
+      'bg-[#323835] border-[#96A29B] text-white shadow-[0_8px_22px_-6px_rgba(0,0,0,0.75)]',
+    boxCountIdle: 'text-[#B5BDB8]',
+    boxCountActive: 'text-white/90',
+    heading: 'text-[#B5BDB8]',
+    card: 'bg-[#171A19]/95 backdrop-blur-xs border-[#363D39] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#85908A] hover:bg-[#202423]',
+    subContainer:
+      'border-t border-[#303633] divide-y divide-[#242926] bg-[#101211]/98',
+    subItemHover: 'hover:bg-[#1D211F]',
     action: 'text-[#E6E8E6]',
-    focus: 'focus-visible:outline-[#A6AEA9]',
+    actionBox:
+      'bg-[#232826] border-[#48514C] text-[#F2F4F2] group-hover:bg-[#313835] group-hover:border-[#85908A] group-hover:text-white',
+    focus: 'focus-visible:outline-[#B5BDB8]',
   },
 };
 
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  const [expandedSubItemId, setExpandedSubItemId] = useState<string | null>(
+    null
+  );
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [cookieDismissed, setCookieDismissed] = useState<boolean>(
     readInitialCookieDismissed
@@ -135,7 +176,21 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0B0A] text-[#F4F3F0] flex flex-col">
+    <div className="relative min-h-screen text-[#F4F3F0] flex flex-col isolate">
+      {/* Black & Gold Marble Background Layer with Measured Readability Scrim */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none bg-[#0A0B0A]"
+      >
+        <img
+          src="/assets/aistudio/istockphoto-1140850149-612x612_2248ec4d.jpg"
+          alt=""
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-center opacity-70"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#080908]/45 via-[#080908]/60 to-[#080908]/80" />
+      </div>
+
       <main
         className={`flex-1 w-full max-w-[540px] mx-auto px-4 sm:px-6 pt-9 sm:pt-12 ${
           cookieDismissed ? 'pb-14 sm:pb-16' : 'pb-24 sm:pb-24'
@@ -156,19 +211,28 @@ export default function App() {
             Raras Clinic
           </h1>
 
+          <p className="text-xs sm:text-sm font-medium text-[#D6CEC2] mt-1 tracking-[0.01em]">
+            Unidades em Palmas, Paraíso e Porto Nacional
+          </p>
+
           <p className="text-sm text-[#A8B0AB] mt-1.5 tracking-[0.01em]">
             Escolha o serviço e a cidade que deseja!
           </p>
 
-          {/* 4 Colored Category Shortcut Boxes */}
+          {/* 5 Colored Category Shortcut Boxes */}
           <nav
-            aria-label="Categorias de procedimentos"
-            className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5"
+            aria-label="Categorias de procedimentos e cursos"
+            className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5"
           >
-            {serviceCategories.map((category) => {
+            {serviceCategories.map((category, index) => {
               const styles = THEME_STYLES[category.theme];
               const isActive = selectedCategory === category.id;
-              const count = category.items.length;
+              const count = category.displayCount ?? category.items.length;
+              const singular = category.itemUnitSingular ?? 'serviço';
+              const plural = category.itemUnitPlural ?? 'serviços';
+              const isOddLast =
+                serviceCategories.length % 2 === 1 &&
+                index === serviceCategories.length - 1;
 
               return (
                 <button
@@ -176,7 +240,9 @@ export default function App() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => handleCategoryClick(category.id)}
-                  className={`min-h-[62px] px-3 py-2.5 rounded-xl border text-center flex flex-col items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${styles.focus} ${
+                  className={`min-h-[62px] px-2.5 py-2.5 rounded-xl border text-center flex flex-col items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    isOddLast ? 'col-span-2 sm:col-span-1' : ''
+                  } ${styles.focus} ${
                     isActive ? styles.boxActive : styles.boxIdle
                   }`}
                 >
@@ -188,7 +254,7 @@ export default function App() {
                       isActive ? styles.boxCountActive : styles.boxCountIdle
                     }`}
                   >
-                    {count} {count === 1 ? 'serviço' : 'serviços'}
+                    {count} {count === 1 ? singular : plural}
                   </span>
                 </button>
               );
@@ -233,32 +299,33 @@ export default function App() {
                           <button
                             type="button"
                             aria-expanded={isExpanded}
-                            onClick={() =>
+                            onClick={() => {
                               setExpandedItemId((prev) =>
                                 prev === item.id ? null : item.id
-                              )
-                            }
-                            className={`w-full min-h-[54px] px-4 sm:px-5 py-3 text-left text-[#F4F3F0] flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.focus}`}
+                              );
+                              setExpandedSubItemId(null);
+                            }}
+                            className={`group w-full min-h-[58px] px-4 sm:px-5 py-3.5 text-left text-[#F7F6F3] flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.focus}`}
                           >
                             <span className="min-w-0">
-                              <span className="block text-[15px] font-medium leading-snug tracking-[0.01em]">
+                              <span className="block text-[15px] font-semibold leading-snug tracking-[0.01em]">
                                 {item.title}
                               </span>
                               {item.hint && (
-                                <span className="block text-xs text-[#A8B0AB] mt-0.5">
+                                <span className="block text-xs text-[#B5BDB8] mt-0.5">
                                   {item.hint}
                                 </span>
                               )}
                             </span>
 
                             <span
-                              className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${styles.action}`}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
                             >
                               <span>
                                 {isExpanded ? 'Ocultar' : item.actionLabel}
                               </span>
                               <ChevronDown
-                                className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
                                   isExpanded ? 'rotate-180' : ''
                                 }`}
                                 aria-hidden="true"
@@ -268,29 +335,100 @@ export default function App() {
 
                           {isExpanded && (
                             <div className={styles.subContainer}>
-                              {item.subItems.map((sub) => (
-                                <a
-                                  key={sub.id}
-                                  href={sub.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={() => trackSafeLinkClick(sub.id)}
-                                  className={`group w-full min-h-[50px] px-4 sm:px-5 py-3 text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.subItemHover} ${styles.focus}`}
-                                >
-                                  <span className="text-sm font-medium tracking-[0.01em]">
-                                    {sub.title}
-                                  </span>
-                                  <span
-                                    className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform duration-150 ${styles.action}`}
+                              {item.subItems.map((sub) => {
+                                if (sub.cityLinks && sub.cityLinks.length > 0) {
+                                  const isSubExpanded =
+                                    expandedSubItemId === sub.id;
+
+                                  return (
+                                    <div key={sub.id}>
+                                      <button
+                                        type="button"
+                                        aria-expanded={isSubExpanded}
+                                        onClick={() =>
+                                          setExpandedSubItemId((prev) =>
+                                            prev === sub.id ? null : sub.id
+                                          )
+                                        }
+                                        className={`group w-full min-h-[52px] px-4 sm:px-5 py-3 text-left text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.subItemHover} ${styles.focus}`}
+                                      >
+                                        <span className="text-sm font-medium leading-snug tracking-[0.01em]">
+                                          {sub.title}
+                                        </span>
+                                        <span
+                                          className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${styles.action}`}
+                                        >
+                                          <span>
+                                            {isSubExpanded
+                                              ? 'Ocultar'
+                                              : 'Escolher cidade'}
+                                          </span>
+                                          <ChevronDown
+                                            className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                                              isSubExpanded ? 'rotate-180' : ''
+                                            }`}
+                                            aria-hidden="true"
+                                          />
+                                        </span>
+                                      </button>
+
+                                      {isSubExpanded && (
+                                        <div className="bg-[#070B10] border-t border-[#1F354D] divide-y divide-[#16273B]">
+                                          {sub.cityLinks.map((cityLink) => (
+                                            <a
+                                              key={cityLink.id}
+                                              href={cityLink.href}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              onClick={() =>
+                                                trackSafeLinkClick(cityLink.id)
+                                              }
+                                              className={`group w-full min-h-[48px] pl-7 pr-4 sm:pl-8 sm:pr-5 py-2.5 text-[#E8F2FC] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.subItemHover} ${styles.focus}`}
+                                            >
+                                              <span className="text-xs sm:text-sm font-medium tracking-[0.01em]">
+                                                {cityLink.city}
+                                              </span>
+                                              <span
+                                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
+                                              >
+                                                <span>Saiba mais</span>
+                                                <ArrowUpRight
+                                                  className="w-3.5 h-3.5 shrink-0"
+                                                  aria-hidden="true"
+                                                />
+                                              </span>
+                                            </a>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                }
+
+                                return (
+                                  <a
+                                    key={sub.id}
+                                    href={sub.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => trackSafeLinkClick(sub.id)}
+                                    className={`group w-full min-h-[52px] px-4 sm:px-5 py-3 text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${styles.subItemHover} ${styles.focus}`}
                                   >
-                                    <span>{sub.actionLabel}</span>
-                                    <ArrowUpRight
-                                      className="w-4 h-4 shrink-0"
-                                      aria-hidden="true"
-                                    />
-                                  </span>
-                                </a>
-                              ))}
+                                    <span className="text-sm font-medium tracking-[0.01em]">
+                                      {sub.title}
+                                    </span>
+                                    <span
+                                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
+                                    >
+                                      <span>{sub.actionLabel}</span>
+                                      <ArrowUpRight
+                                        className="w-3.5 h-3.5 shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                    </span>
+                                  </a>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
@@ -304,25 +442,25 @@ export default function App() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackSafeLinkClick(item.id)}
-                        className={`group w-full min-h-[54px] px-4 sm:px-5 py-3 rounded-xl border text-[#F4F3F0] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${styles.focus} ${styles.card}`}
+                        className={`group w-full min-h-[58px] px-4 sm:px-5 py-3.5 rounded-xl border text-[#F7F6F3] flex items-center justify-between gap-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${styles.focus} ${styles.card}`}
                       >
                         <span className="min-w-0">
-                          <span className="block text-[15px] font-medium leading-snug tracking-[0.01em]">
+                          <span className="block text-[15px] font-semibold leading-snug tracking-[0.01em]">
                             {item.title}
                           </span>
                           {item.hint && (
-                            <span className="block text-xs text-[#A8B0AB] mt-0.5">
+                            <span className="block text-xs text-[#B5BDB8] mt-0.5">
                               {item.hint}
                             </span>
                           )}
                         </span>
 
                         <span
-                          className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform duration-150 ${styles.action}`}
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 ${styles.actionBox}`}
                         >
                           <span>{item.actionLabel}</span>
                           <ArrowUpRight
-                            className="w-4 h-4 shrink-0"
+                            className="w-3.5 h-3.5 shrink-0"
                             aria-hidden="true"
                           />
                         </span>
@@ -337,26 +475,27 @@ export default function App() {
 
         {/* Quiet Social & Privacy Footer */}
         <footer className="mt-10 pt-6 border-t border-[#1F2321] text-center space-y-3">
-          <div className="flex items-center justify-center gap-6 text-xs font-medium text-[#A8B0AB]">
+          <div className="flex items-center justify-center gap-6 text-xs font-medium">
             {SOCIAL_LINKS.map((social) => (
               <a
                 key={social.label}
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#F4F3F0] hover:underline underline-offset-4 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[#E6E8E6] underline underline-offset-4 decoration-[#4D5550] hover:text-white hover:decoration-white transition-colors whitespace-nowrap"
               >
-                {social.label}
+                <span>{social.label}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
             ))}
           </div>
 
-          <p className="text-[11px] text-[#838C87]">
-            Raras Clinic · Paraíso do Tocantins, TO ·{' '}
+          <p className="text-[11px] text-[#8D9691]">
+            Raras Clinic Academy ·{' '}
             <button
               type="button"
               onClick={() => setPrivacyOpen(true)}
-              className="underline underline-offset-2 hover:text-[#F4F3F0] transition-colors cursor-pointer"
+              className="underline underline-offset-2 text-[#A8B0AB] hover:text-[#F4F3F0] transition-colors cursor-pointer"
             >
               Política de Privacidade
             </button>
