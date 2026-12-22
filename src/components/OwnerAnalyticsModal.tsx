@@ -6,21 +6,15 @@ import {
   Copy,
   Lock,
   LogOut,
-  RotateCcw,
   ShieldAlert,
-  Trash2,
   X,
 } from 'lucide-react';
 import { type User } from 'firebase/auth';
 import { type CategoryTheme } from '../data/clinicData';
 import { OWNER_EMAIL } from '../firebase';
-import {
-  resetAllButtonCounts,
-  TRACKED_BUTTONS,
-} from '../utils/clickTracker';
+import { TRACKED_BUTTONS } from '../utils/clickTracker';
 import {
   buildLeadWhatsAppUrl,
-  deletePromoLead,
   type PromoLeadRecord,
 } from '../utils/promoLeads';
 
@@ -77,16 +71,10 @@ export function OwnerAnalyticsModal({
 }: OwnerAnalyticsModalProps) {
   const [activeTab, setActiveTab] = useState<AnalyticsTab>('ranking');
   const [showZeroClicks, setShowZeroClicks] = useState(false);
-  const [confirmingReset, setConfirmingReset] = useState(false);
-  const [resetting, setResetting] = useState(false);
-  const [resetError, setResetError] = useState<string | null>(null);
   const [copiedLeads, setCopiedLeads] = useState(false);
-  const [deletingLeadId, setDeletingLeadId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) {
-      setConfirmingReset(false);
-      setResetError(null);
       setCopiedLeads(false);
       return;
     }
@@ -155,27 +143,6 @@ export function OwnerAnalyticsModal({
     if (showZeroClicks) return rankedButtons;
     return rankedButtons.filter((item) => item.count > 0);
   }, [rankedButtons, showZeroClicks]);
-
-  async function handleConfirmReset() {
-    const idsWithDocs = Object.keys(clickCounts).filter(
-      (id) => (clickCounts[id] ?? 0) > 0
-    );
-    if (idsWithDocs.length === 0) {
-      setConfirmingReset(false);
-      return;
-    }
-
-    setResetting(true);
-    setResetError(null);
-    try {
-      await resetAllButtonCounts(idsWithDocs);
-      setConfirmingReset(false);
-    } catch {
-      setResetError('Não foi possível zerar os contadores. Tente novamente.');
-    } finally {
-      setResetting(false);
-    }
-  }
 
   if (!isOpen) return null;
 
@@ -627,25 +594,6 @@ export function OwnerAnalyticsModal({
                                   aria-hidden="true"
                                 />
                               </a>
-
-                              <button
-                                type="button"
-                                disabled={deletingLeadId === lead.id}
-                                onClick={() => {
-                                  setDeletingLeadId(lead.id);
-                                  void deletePromoLead(lead.id).finally(() =>
-                                    setDeletingLeadId(null)
-                                  );
-                                }}
-                                aria-label={`Remover ${lead.name}`}
-                                title="Remover cadastro"
-                                className="p-1.5 rounded-lg border border-[#303633] bg-[#1B1F1D] hover:border-[#7A3A3A] hover:text-[#F4B8B8] text-[#8D9691] disabled:opacity-50 transition-colors cursor-pointer"
-                              >
-                                <Trash2
-                                  className="w-3.5 h-3.5"
-                                  aria-hidden="true"
-                                />
-                              </button>
                             </div>
                           </li>
                         );
@@ -655,59 +603,16 @@ export function OwnerAnalyticsModal({
                 </div>
               )}
 
-              {/* Reset & Sign Out Controls */}
-              <div className="pt-3 border-t border-[#222825] space-y-3">
-                {resetError && (
-                  <p className="text-xs text-[#F4B8B8]">{resetError}</p>
-                )}
-
-                {confirmingReset ? (
-                  <div className="rounded-xl border border-[#6E3434] bg-[#241212] p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <p className="text-xs text-[#F4C7C7]">
-                      Zerar todos os contadores agora? Esta ação não pode ser
-                      desfeita.
-                    </p>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        disabled={resetting}
-                        onClick={() => setConfirmingReset(false)}
-                        className="px-3 py-1.5 rounded-lg border border-[#3C4440] text-xs font-medium text-[#D6DCD9] hover:text-white cursor-pointer"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        disabled={resetting}
-                        onClick={() => void handleConfirmReset()}
-                        className="px-3 py-1.5 rounded-lg bg-[#9E3232] hover:bg-[#B83B3B] disabled:opacity-60 text-xs font-semibold text-white cursor-pointer"
-                      >
-                        {resetting ? 'Zerando...' : 'Confirmar'}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      disabled={totalClicks === 0}
-                      onClick={() => setConfirmingReset(true)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B5BDB8] hover:text-[#F4B8B8] disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Zerar contadores</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => void onSignOut()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#303734] bg-[#181C1A] hover:bg-[#222825] text-xs font-medium text-[#D6DCD9] hover:text-white transition-colors cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Sair do modo privado</span>
-                    </button>
-                  </div>
-                )}
+              {/* Sign Out Control */}
+              <div className="pt-3 border-t border-[#222825] flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => void onSignOut()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#303734] bg-[#181C1A] hover:bg-[#222825] text-xs font-medium text-[#D6DCD9] hover:text-white transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sair do modo privado</span>
+                </button>
               </div>
             </>
           )}

@@ -154,19 +154,15 @@ service cloud.firestore {
         isValidButtonStat(incoming(), buttonId) &&
         incoming().buttonId == existing().buttonId &&
         incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']) && (
-          // Action: Public click increment (+1 only)
-          (incoming().count == existing().count + 1) ||
-          // Action: Admin counter reset to zero
-          (isAdmin() && incoming().count == 0)
-        );
+        incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']) &&
+        incoming().count == existing().count + 1;
 
-      allow delete: if isAdmin() && isValidId(buttonId);
+      allow delete: if false;
     }
 
     // Promotional VIP opt-in leads (PII strictly isolated to verified clinic admin):
     // - Public visitors may ONLY create valid, immutable records with server timestamp.
-    // - Zero updates allowed; reads & deletes strictly restricted to verified admin.
+    // - Zero updates or client deletes allowed; reads strictly restricted to verified admin.
     match /promo_leads/{leadId} {
       allow get: if isAdmin() && isValidId(leadId);
       allow list: if isAdmin();
@@ -176,7 +172,7 @@ service cloud.firestore {
         incoming().createdAt == request.time;
 
       allow update: if false;
-      allow delete: if isAdmin() && isValidId(leadId);
+      allow delete: if false;
     }
 
     // Admin allowlist collection (server-managed only; no client writes)
