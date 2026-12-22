@@ -1,0 +1,6 @@
+{
+  "name": "Raras Clinic — Central de Agendamento",
+  "description": "Página de agendamento otimizada para conversão da Raras Clinic: podologia clínica, estética facial, manicure, sobrancelhas e depilação em Paraíso do Tocantins, Palmas e Porto Nacional.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
