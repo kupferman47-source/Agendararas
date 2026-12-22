@@ -1,4 +1,4 @@
-export type CategoryTheme = 'verde' | 'rosa' | 'marrom' | 'neutro';
+export type CategoryTheme = 'verde' | 'rosa' | 'marrom' | 'amarelo' | 'neutro';
 
 export interface DirectLinkItem {
   id: string;
@@ -176,7 +176,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
     id: 'unhas',
     label: 'Unhas',
     shortLabel: 'Unhas',
-    theme: 'rosa',
+    theme: 'amarelo',
     isServiceCategory: true,
     items: [
       {

@@ -66,6 +66,17 @@ const THEME_STYLES: Record<
     action: 'text-[#DFBE9F]',
     focus: 'focus-visible:outline-[#C29570]',
   },
+  amarelo: {
+    boxIdle:
+      'bg-[#211D0E] border-[#4F431B] text-[#FAF0C8] hover:border-[#D4B248] hover:bg-[#2C2612]',
+    boxActive: 'bg-[#7C6115] border-[#DEC05A] text-white',
+    boxCountIdle: 'text-[#E8CE74]',
+    boxCountActive: 'text-white/90',
+    heading: 'text-[#E8CE74]',
+    card: 'bg-[#19160C] border-[#423818] hover:border-[#D4B248] hover:bg-[#241F10]',
+    action: 'text-[#E8CE74]',
+    focus: 'focus-visible:outline-[#D4B248]',
+  },
   neutro: {
     boxIdle:
       'bg-[#141615] border-[#2A2F2C] text-[#F4F3F0] hover:border-[#6A736E] hover:bg-[#1C1F1E]',
