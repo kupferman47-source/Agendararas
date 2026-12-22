@@ -67,7 +67,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Paraíso (TO)',
             href: waLink(
               WA_PARAISO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podologia em Paraíso do Tocantins.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podologia em Paraíso do Tocantins. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
@@ -76,7 +76,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Palmas (TO)',
             href: waLink(
               WA_PALMAS_PORTO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário com a podóloga em Palmas.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário com a podóloga em Palmas. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
@@ -85,7 +85,42 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Porto Nacional (TO)',
             href: waLink(
               WA_PALMAS_PORTO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário com a podóloga em Porto Nacional.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário com a podóloga em Porto Nacional. Como funciona seu atendimento?'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'podologia-infantil-cidades',
+        title: 'Podologia Infantil',
+        hint: 'Paraíso · Palmas · Porto Nacional',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'podologia-infantil-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podologia Infantil em Paraíso do Tocantins. Como funciona seu atendimento?'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'podologia-infantil-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podologia Infantil em Palmas. Como funciona seu atendimento?'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'podologia-infantil-porto-nacional',
+            title: 'Porto Nacional (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podologia Infantil em Porto Nacional. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
@@ -102,7 +137,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Paraíso (TO)',
             href: waLink(
               WA_PARAISO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podoprofilaxia em Paraíso do Tocantins.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podoprofilaxia em Paraíso do Tocantins. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
@@ -111,7 +146,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Palmas (TO)',
             href: waLink(
               WA_PALMAS_PORTO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podoprofilaxia em Palmas.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário de Podoprofilaxia em Palmas. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
@@ -128,7 +163,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Palmas (TO)',
             href: waLink(
               WA_PALMAS_PORTO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Remoção de Verruga Plantar em Palmas.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Remoção de Verruga Plantar em Palmas. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
@@ -137,7 +172,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Porto Nacional (TO)',
             href: waLink(
               WA_PALMAS_PORTO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Remoção de Verruga Plantar em Porto Nacional.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Remoção de Verruga Plantar em Porto Nacional. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
@@ -146,7 +181,7 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             title: 'Paraíso (TO)',
             href: waLink(
               WA_PARAISO,
-              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Remoção de Verruga Plantar em Paraíso do Tocantins.'
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Remoção de Verruga Plantar em Paraíso do Tocantins. Como funciona seu atendimento?'
             ),
             actionLabel: 'Agendar',
           },
