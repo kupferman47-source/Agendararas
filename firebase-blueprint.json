@@ -24,6 +24,32 @@
       },
       "required": ["buttonId", "count", "updatedAt"]
     },
+    "PromoLead": {
+      "title": "PromoLead",
+      "description": "VIP promotional opt-in lead containing visitor name and WhatsApp number (strictly private PII, readable only by verified clinic admin).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Visitor full or first name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Visitor WhatsApp phone number with Brazilian DDD.",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^[0-9()+\\-\\s]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the visitor registered."
+        }
+      },
+      "required": ["name", "whatsapp", "createdAt"]
+    },
     "AdminAccount": {
       "title": "AdminAccount",
       "description": "Trusted admin allowlist record for clinic owner access control.",
@@ -53,6 +79,10 @@
     "/button_stats/{buttonId}": {
       "schema": { "$ref": "#/entities/ButtonStat" },
       "description": "Per-button aggregate click counts. Public visitors may strictly increment a known button by +1 via atomic merge; only verified clinic admins may read, list, reset, or delete."
+    },
+    "/promo_leads/{leadId}": {
+      "schema": { "$ref": "#/entities/PromoLead" },
+      "description": "VIP promotional opt-in leads (PII). Public visitors may only create valid immutable records; only verified clinic admins may read, list, or delete."
     },
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminAccount" },

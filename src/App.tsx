@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   LogOut,
+  Sparkles,
 } from 'lucide-react';
 import {
   onAuthStateChanged,
@@ -14,10 +15,18 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { collection, limit, onSnapshot, query } from 'firebase/firestore';
+import {
+  collection,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  type Timestamp,
+} from 'firebase/firestore';
 import { ClinicImage } from './components/ClinicImage';
 import { OwnerAnalyticsModal } from './components/OwnerAnalyticsModal';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
+import { PromoSignupModal } from './components/PromoSignupModal';
 import {
   type CategoryTheme,
   CLINIC_AVATAR,
@@ -36,12 +45,22 @@ import {
 } from './firebase';
 import { recordButtonClick } from './utils/clickTracker';
 import { trackSafeLinkClick } from './utils/metaPixel';
+import { type PromoLeadRecord } from './utils/promoLeads';
 
 const COOKIE_NOTICE_KEY = 'raras_clinic_cookie_notice_v1';
+const PROMO_POPUP_SEEN_KEY = 'raras_clinic_promo_popup_v1';
 
 function readInitialCookieDismissed(): boolean {
   try {
     return window.localStorage.getItem(COOKIE_NOTICE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function hasSeenPromoPopup(): boolean {
+  try {
+    return window.localStorage.getItem(PROMO_POPUP_SEEN_KEY) === '1';
   } catch {
     return false;
   }
@@ -192,6 +211,7 @@ export default function App() {
   );
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [promoOpen, setPromoOpen] = useState(false);
   const [showInlineCounters, setShowInlineCounters] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -199,6 +219,8 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [clickCounts, setClickCounts] = useState<Record<string, number>>({});
   const [statsError, setStatsError] = useState<string | null>(null);
+  const [promoLeads, setPromoLeads] = useState<PromoLeadRecord[]>([]);
+  const [leadsError, setLeadsError] = useState<string | null>(null);
   const [cookieDismissed, setCookieDismissed] = useState<boolean>(
     readInitialCookieDismissed
   );
@@ -209,7 +231,16 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('painel') === '1' || params.get('admin') === '1') {
       setAnalyticsOpen(true);
+      return;
     }
+
+    if (hasSeenPromoPopup()) return;
+
+    const timer = window.setTimeout(() => {
+      setPromoOpen(true);
+    }, 1100);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -219,6 +250,8 @@ export default function App() {
       if (!isOwnerUser(nextUser)) {
         setClickCounts({});
         setStatsError(null);
+        setPromoLeads([]);
+        setLeadsError(null);
       }
     });
     return unsubscribe;
@@ -228,7 +261,7 @@ export default function App() {
     if (!authReady || !isOwner) return;
 
     const statsQuery = query(collection(db, 'button_stats'), limit(100));
-    const unsubscribe = onSnapshot(
+    const unsubscribeStats = onSnapshot(
       statsQuery,
       (snapshot) => {
         const nextCounts: Record<string, number> = {};
@@ -252,7 +285,47 @@ export default function App() {
       }
     );
 
-    return unsubscribe;
+    const leadsQuery = query(
+      collection(db, 'promo_leads'),
+      orderBy('createdAt', 'desc'),
+      limit(100)
+    );
+    const unsubscribeLeads = onSnapshot(
+      leadsQuery,
+      (snapshot) => {
+        const nextLeads: PromoLeadRecord[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (
+            typeof data.name === 'string' &&
+            typeof data.whatsapp === 'string'
+          ) {
+            nextLeads.push({
+              id: docSnap.id,
+              name: data.name,
+              whatsapp: data.whatsapp,
+              createdAt: (data.createdAt as Timestamp | null) ?? null,
+            });
+          }
+        });
+        setPromoLeads(nextLeads);
+        setLeadsError(null);
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, 'promo_leads');
+        } catch {
+          setLeadsError(
+            'Não foi possível carregar os cadastros VIP agora. Tente recarregar a página.'
+          );
+        }
+      }
+    );
+
+    return () => {
+      unsubscribeStats();
+      unsubscribeLeads();
+    };
   }, [authReady, isOwner]);
 
   const totalOwnerClicks = useMemo(
@@ -407,6 +480,11 @@ export default function App() {
                   {totalOwnerClicks}{' '}
                   {totalOwnerClicks === 1 ? 'clique' : 'cliques'}
                 </span>
+                {' · '}
+                <span className="tabular-nums text-[#F1D882]">
+                  {promoLeads.length}{' '}
+                  {promoLeads.length === 1 ? 'cadastro' : 'cadastros'}
+                </span>
               </span>
             </div>
 
@@ -543,6 +621,52 @@ export default function App() {
 
         {/* Direct Procedure Links */}
         <div className="mt-6 space-y-6">
+          {!selectedCategory && (
+            <section aria-labelledby="group-ofertas-vip">
+              <h2
+                id="group-ofertas-vip"
+                className="font-sans text-xs font-semibold tracking-[0.01em] px-1 mb-2.5 text-[#F1D882]"
+              >
+                Lista VIP
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  void recordButtonClick('promo-cadastro-abrir');
+                  setPromoOpen(true);
+                }}
+                className="group w-full min-h-[60px] px-4 sm:px-5 py-3.5 rounded-xl border bg-[#211C0E]/95 backdrop-blur-xs border-[#6A5A24] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#E5C45C] hover:bg-[#2E2713] text-left text-[#FDF6D8] flex items-center justify-between gap-4 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5C45C]"
+              >
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-[15px] font-semibold leading-snug tracking-[0.01em]">
+                    <Sparkles
+                      className="w-4 h-4 text-[#F0D173] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>Cadastre aqui para receber ofertas</span>
+                  </span>
+                  <span className="block text-xs text-[#D6C99E] mt-0.5">
+                    Promoções e procedimentos exclusivos no WhatsApp
+                  </span>
+                </span>
+
+                <span className="flex items-center gap-2 shrink-0">
+                  {isOwner && showInlineCounters && (
+                    <span
+                      title="Cliques acumulados"
+                      className="px-2 py-1 rounded-md bg-black/45 border border-white/15 text-[11px] font-semibold tabular-nums text-[#E6F4EC] whitespace-nowrap"
+                    >
+                      {clickCounts['promo-cadastro-abrir'] ?? 0}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border bg-[#383015] border-[#786629] text-[#FAF0C2] group-hover:bg-[#4F431D] group-hover:border-[#E5C45C] group-hover:text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150">
+                    <span>Cadastrar</span>
+                  </span>
+                </span>
+              </button>
+            </section>
+          )}
+
           {visibleGroups.map((group) => {
             const styles = THEME_STYLES[group.theme];
 
@@ -880,6 +1004,25 @@ export default function App() {
         </div>
       )}
 
+      <PromoSignupModal
+        isOpen={promoOpen}
+        onClose={() => {
+          setPromoOpen(false);
+          try {
+            window.localStorage.setItem(PROMO_POPUP_SEEN_KEY, '1');
+          } catch {
+            // Ignore storage errors in private browsing modes
+          }
+        }}
+        onSuccess={() => {
+          try {
+            window.localStorage.setItem(PROMO_POPUP_SEEN_KEY, '1');
+          } catch {
+            // Ignore storage errors in private browsing modes
+          }
+        }}
+      />
+
       <PrivacyPolicyModal
         isOpen={privacyOpen}
         onClose={() => setPrivacyOpen(false)}
@@ -896,6 +1039,8 @@ export default function App() {
         onSignOut={handleOwnerSignOut}
         clickCounts={clickCounts}
         statsError={statsError}
+        promoLeads={promoLeads}
+        leadsError={leadsError}
       />
     </div>
   );

@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   BarChart3,
+  Check,
+  Copy,
   Lock,
   LogOut,
   RotateCcw,
   ShieldAlert,
+  Trash2,
   X,
 } from 'lucide-react';
 import { type User } from 'firebase/auth';
@@ -14,6 +18,11 @@ import {
   resetAllButtonCounts,
   TRACKED_BUTTONS,
 } from '../utils/clickTracker';
+import {
+  buildLeadWhatsAppUrl,
+  deletePromoLead,
+  type PromoLeadRecord,
+} from '../utils/promoLeads';
 
 interface OwnerAnalyticsModalProps {
   isOpen: boolean;
@@ -26,9 +35,11 @@ interface OwnerAnalyticsModalProps {
   onSignOut: () => Promise<void>;
   clickCounts: Record<string, number>;
   statsError: string | null;
+  promoLeads: PromoLeadRecord[];
+  leadsError: string | null;
 }
 
-type AnalyticsTab = 'ranking' | 'categorias' | 'cidades';
+type AnalyticsTab = 'ranking' | 'categorias' | 'cidades' | 'cadastros';
 
 const THEME_BAR_COLOR: Record<CategoryTheme, string> = {
   verde: 'bg-[#48A883]',
@@ -61,17 +72,22 @@ export function OwnerAnalyticsModal({
   onSignOut,
   clickCounts,
   statsError,
+  promoLeads,
+  leadsError,
 }: OwnerAnalyticsModalProps) {
   const [activeTab, setActiveTab] = useState<AnalyticsTab>('ranking');
   const [showZeroClicks, setShowZeroClicks] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [copiedLeads, setCopiedLeads] = useState(false);
+  const [deletingLeadId, setDeletingLeadId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) {
       setConfirmingReset(false);
       setResetError(null);
+      setCopiedLeads(false);
       return;
     }
 
@@ -275,42 +291,55 @@ export function OwnerAnalyticsModal({
               )}
 
               {/* Summary Strip */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl border border-[#27302C] bg-[#171B19] p-3.5">
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-xl border border-[#27302C] bg-[#171B19] p-3">
                   <span className="block text-[11px] font-medium text-[#98A29C]">
-                    Total de cliques
+                    Cliques
                   </span>
-                  <span className="block text-2xl font-semibold text-[#F7F6F3] mt-1 tabular-nums">
+                  <span className="block text-xl font-semibold text-[#F7F6F3] mt-1 tabular-nums">
                     {totalClicks}
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-[#27302C] bg-[#171B19] p-3.5">
+                <div className="rounded-xl border border-[#27302C] bg-[#171B19] p-3">
                   <span className="block text-[11px] font-medium text-[#98A29C]">
-                    Botão mais usado
+                    Cadastros VIP
                   </span>
-                  <span className="block text-xs font-semibold text-[#9CD7BE] mt-1.5 leading-snug line-clamp-2">
+                  <span className="block text-xl font-semibold text-[#F1D882] mt-1 tabular-nums">
+                    {promoLeads.length}
+                  </span>
+                </div>
+
+                <div className="rounded-xl border border-[#27302C] bg-[#171B19] p-3">
+                  <span className="block text-[11px] font-medium text-[#98A29C]">
+                    Mais clicado
+                  </span>
+                  <span className="block text-[11px] font-semibold text-[#9CD7BE] mt-1 leading-snug line-clamp-2">
                     {topButton
-                      ? `${topButton.label} (${topButton.count})`
-                      : 'Aguardando cliques'}
+                      ? `${topButton.serviceTitle} (${topButton.count})`
+                      : 'Sem cliques'}
                   </span>
                 </div>
               </div>
 
               {/* View Tabs */}
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#0C0E0D] border border-[#222825]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#0C0E0D] border border-[#222825]">
                 {(
                   [
                     { id: 'ranking', label: 'Por botão' },
                     { id: 'categorias', label: 'Categorias' },
                     { id: 'cidades', label: 'Cidades' },
+                    {
+                      id: 'cadastros',
+                      label: `Cadastros (${promoLeads.length})`,
+                    },
                   ] as const
                 ).map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`py-2 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`py-2 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       activeTab === tab.id
                         ? 'bg-[#21614A] text-white'
                         : 'text-[#A8B0AB] hover:text-white'
@@ -488,6 +517,142 @@ export function OwnerAnalyticsModal({
                     );
                   })}
                 </ul>
+              )}
+
+              {activeTab === 'cadastros' && (
+                <div className="space-y-3">
+                  {leadsError && (
+                    <div className="rounded-xl border border-[#6E3434] bg-[#281414] px-3.5 py-2.5 text-xs text-[#F4B8B8]">
+                      {leadsError}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#A8B0AB]">
+                      {promoLeads.length}{' '}
+                      {promoLeads.length === 1
+                        ? 'pessoa cadastrada'
+                        : 'pessoas cadastradas'}
+                    </span>
+
+                    {promoLeads.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const text = promoLeads
+                            .map((lead) => `${lead.name} — ${lead.whatsapp}`)
+                            .join('\n');
+                          void navigator.clipboard?.writeText(text).then(() => {
+                            setCopiedLeads(true);
+                            window.setTimeout(
+                              () => setCopiedLeads(false),
+                              2200
+                            );
+                          });
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#35443D] bg-[#16211C] hover:bg-[#1E2E27] text-[11px] font-semibold text-[#9CD7BE] transition-colors cursor-pointer"
+                      >
+                        {copiedLeads ? (
+                          <>
+                            <Check
+                              className="w-3.5 h-3.5"
+                              aria-hidden="true"
+                            />
+                            <span>Lista copiada!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Copiar lista</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+
+                  {promoLeads.length === 0 ? (
+                    <div className="rounded-xl border border-[#222825] bg-[#161918] p-5 text-center space-y-1.5">
+                      <p className="text-sm font-medium text-[#E6E8E6]">
+                        Nenhum cadastro recebido ainda
+                      </p>
+                      <p className="text-xs text-[#98A29C]">
+                        Assim que clientes preencherem nome e WhatsApp no pop-up
+                        de ofertas, os contatos aparecem aqui em tempo real.
+                      </p>
+                    </div>
+                  ) : (
+                    <ul className="space-y-2">
+                      {promoLeads.map((lead) => {
+                        const dateLabel = lead.createdAt
+                          ? lead.createdAt
+                              .toDate()
+                              .toLocaleString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })
+                          : 'Agora';
+
+                        return (
+                          <li
+                            key={lead.id}
+                            className="rounded-xl border border-[#232926] bg-[#161A18] px-3.5 py-3 flex items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-[#F7F6F3] truncate">
+                                {lead.name}
+                              </p>
+                              <p className="text-xs text-[#F1D882] tabular-nums mt-0.5">
+                                {lead.whatsapp}
+                              </p>
+                              <p className="text-[10px] text-[#8D9691] mt-0.5">
+                                {dateLabel}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <a
+                                href={buildLeadWhatsAppUrl(
+                                  lead.whatsapp,
+                                  lead.name
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1A392D] hover:bg-[#23503F] border border-[#35705A] text-[11px] font-semibold text-[#C6F0DD] hover:text-white transition-colors whitespace-nowrap"
+                              >
+                                <span>WhatsApp</span>
+                                <ArrowUpRight
+                                  className="w-3 h-3 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              </a>
+
+                              <button
+                                type="button"
+                                disabled={deletingLeadId === lead.id}
+                                onClick={() => {
+                                  setDeletingLeadId(lead.id);
+                                  void deletePromoLead(lead.id).finally(() =>
+                                    setDeletingLeadId(null)
+                                  );
+                                }}
+                                aria-label={`Remover ${lead.name}`}
+                                title="Remover cadastro"
+                                className="p-1.5 rounded-lg border border-[#303633] bg-[#1B1F1D] hover:border-[#7A3A3A] hover:text-[#F4B8B8] text-[#8D9691] disabled:opacity-50 transition-colors cursor-pointer"
+                              >
+                                <Trash2
+                                  className="w-3.5 h-3.5"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
               )}
 
               {/* Reset & Sign Out Controls */}

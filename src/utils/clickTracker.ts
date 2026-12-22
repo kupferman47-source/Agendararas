@@ -80,6 +80,15 @@ function buildTrackedButtonsCatalog(): TrackedButtonMeta[] {
     });
   }
 
+  items.push({
+    id: 'promo-cadastro-abrir',
+    label: 'Cadastre-se para ofertas exclusivas',
+    serviceTitle: 'Ofertas e Promoções Exclusivas',
+    categoryId: 'localizacao-avaliacoes',
+    categoryLabel: 'Ofertas VIP',
+    theme: 'amarelo',
+  });
+
   return items;
 }
 

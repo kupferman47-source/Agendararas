@@ -93,7 +93,8 @@ service cloud.firestore {
         'curso-dermaplaning-facial-palmas',
         // Avaliações & Social
         'avaliacoes',
-        'social-instagram'
+        'social-instagram',
+        'promo-cadastro-abrir'
       ];
     }
 
@@ -117,6 +118,20 @@ service cloud.firestore {
         data.count >= 0 &&
         data.count <= 10000000 &&
         data.updatedAt is timestamp;
+    }
+
+    // Pillar 2 & 6: Validation Blueprint for PromoLead (PII)
+    function isValidPromoLead(data) {
+      return data.keys().hasAll(['name', 'whatsapp', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'whatsapp', 'createdAt']) &&
+        data.name is string &&
+        data.name.size() >= 2 &&
+        data.name.size() <= 80 &&
+        data.whatsapp is string &&
+        data.whatsapp.size() >= 10 &&
+        data.whatsapp.size() <= 20 &&
+        data.whatsapp.matches('^[0-9()+\\-\\s]+$') &&
+        data.createdAt is timestamp;
     }
 
     // Button click statistics:
@@ -147,6 +162,21 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin() && isValidId(buttonId);
+    }
+
+    // Promotional VIP opt-in leads (PII strictly isolated to verified clinic admin):
+    // - Public visitors may ONLY create valid, immutable records with server timestamp.
+    // - Zero updates allowed; reads & deletes strictly restricted to verified admin.
+    match /promo_leads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(leadId) &&
+        isValidPromoLead(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(leadId);
     }
 
     // Admin allowlist collection (server-managed only; no client writes)

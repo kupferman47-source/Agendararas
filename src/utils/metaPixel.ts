@@ -24,9 +24,16 @@ export function trackSafeLinkClick(linkId: string) {
     return;
   }
 
-  if (linkId === 'avaliacoes') {
+  if (linkId === 'avaliacoes' || linkId === 'promo-cadastro-abrir') {
     return;
   }
 
   window.fbq('track', 'Contact');
+}
+
+export function trackSafeLeadSignup() {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') {
+    return;
+  }
+  window.fbq('track', 'Lead');
 }
