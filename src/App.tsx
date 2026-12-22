@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowUpRight,
   BarChart3,
   ChevronDown,
@@ -130,6 +131,23 @@ const THEME_STYLES: Record<
       'bg-[#383015] border-[#786629] text-[#FAF0C2] group-hover:bg-[#4F431D] group-hover:border-[#E5C45C] group-hover:text-white',
     focus: 'focus-visible:outline-[#E5C45C]',
   },
+  roxo: {
+    boxIdle:
+      'bg-[#1F172B]/95 backdrop-blur-xs border-[#523B75] text-[#F3EEFD] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#AE8EE6] hover:bg-[#2A203B]',
+    boxActive:
+      'bg-[#543782] border-[#BCA1EE] text-white shadow-[0_8px_22px_-6px_rgba(0,0,0,0.75)]',
+    boxCountIdle: 'text-[#C8B2F2]',
+    boxCountActive: 'text-white/95',
+    heading: 'text-[#C8B2F2]',
+    card: 'bg-[#191324]/95 backdrop-blur-xs border-[#483369] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.06] hover:border-[#AE8EE6] hover:bg-[#241B33]',
+    subContainer:
+      'border-t border-[#402D5E] divide-y divide-[#312247] bg-[#110D18]/98',
+    subItemHover: 'hover:bg-[#221930]',
+    action: 'text-[#D0BDF5]',
+    actionBox:
+      'bg-[#2C2040] border-[#61458C] text-[#E4D9FA] group-hover:bg-[#3E2E59] group-hover:border-[#AE8EE6] group-hover:text-white',
+    focus: 'focus-visible:outline-[#AE8EE6]',
+  },
   azul: {
     boxIdle:
       'bg-[#132030]/95 backdrop-blur-xs border-[#335378] text-[#ECF4FD] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] ring-1 ring-inset ring-white/[0.06] hover:border-[#78B0E6] hover:bg-[#192B40]',
@@ -247,14 +265,35 @@ export default function App() {
   );
 
   const visibleGroups = selectedCategory
-    ? DIRECT_LINK_GROUPS.filter(
-        (group) =>
-          group.id === selectedCategory || group.id === 'localizacao-avaliacoes'
-      )
-    : DIRECT_LINK_GROUPS;
+    ? DIRECT_LINK_GROUPS.filter((group) => group.id === selectedCategory)
+    : DIRECT_LINK_GROUPS.filter(
+        (group) => group.id === 'localizacao-avaliacoes'
+      );
 
   function handleCategoryClick(categoryId: string) {
-    setSelectedCategory((prev) => (prev === categoryId ? null : categoryId));
+    if (selectedCategory === categoryId) {
+      setSelectedCategory(null);
+      setExpandedItemId(null);
+      setExpandedSubItemId(null);
+      return;
+    }
+
+    setSelectedCategory(categoryId);
+    setExpandedSubItemId(null);
+
+    const targetGroup = DIRECT_LINK_GROUPS.find(
+      (group) => group.id === categoryId
+    );
+    if (
+      targetGroup &&
+      targetGroup.items.length === 1 &&
+      targetGroup.items[0].subItems &&
+      targetGroup.items[0].subItems.length > 0
+    ) {
+      setExpandedItemId(targetGroup.items[0].id);
+    } else {
+      setExpandedItemId(null);
+    }
   }
 
   function handleDestinationClick(buttonId: string) {
@@ -432,70 +471,78 @@ export default function App() {
             Unidades em Palmas, Paraíso e Porto Nacional
           </p>
 
-          <p className="text-sm text-[#A8B0AB] mt-1.5 tracking-[0.01em]">
-            Escolha o serviço e a cidade que deseja!
+          <p className="text-sm text-[#B8C0BB] mt-2 tracking-[0.01em]">
+            {selectedCategory
+              ? 'Escolha o serviço e a cidade que deseja!'
+              : 'Selecione uma categoria abaixo para agendar'}
           </p>
 
-          {/* 5 Colored Category Shortcut Boxes */}
-          <nav
-            aria-label="Categorias de procedimentos e cursos"
-            className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-2.5"
-          >
-            {serviceCategories.map((category, index) => {
-              const styles = THEME_STYLES[category.theme];
-              const isActive = selectedCategory === category.id;
-              const count = category.displayCount ?? category.items.length;
-              const singular = category.itemUnitSingular ?? 'serviço';
-              const plural = category.itemUnitPlural ?? 'serviços';
-              const isOddLast =
-                serviceCategories.length % 2 === 1 &&
-                index === serviceCategories.length - 1;
-
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => handleCategoryClick(category.id)}
-                  className={`min-h-[62px] px-2.5 py-2.5 rounded-xl border text-center flex flex-col items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                    isOddLast ? 'col-span-2 sm:col-span-1' : ''
-                  } ${styles.focus} ${
-                    isActive ? styles.boxActive : styles.boxIdle
-                  }`}
-                >
-                  <span className="text-sm font-semibold leading-tight tracking-[0.01em] whitespace-nowrap">
-                    {category.shortLabel}
-                  </span>
-                  <span
-                    className={`text-[11px] mt-0.5 tabular-nums whitespace-nowrap ${
-                      isActive ? styles.boxCountActive : styles.boxCountIdle
-                    }`}
-                  >
-                    {count} {count === 1 ? singular : plural}
-                  </span>
-                  {isOwner && showInlineCounters && (
-                    <span className="mt-1 text-[10px] font-semibold tabular-nums text-white/90 bg-black/35 border border-white/15 rounded px-1.5 py-0.5 leading-none">
-                      {getCategoryClickTotal(category.id)} clq
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {selectedCategory && (
-            <button
-              type="button"
-              onClick={() => setSelectedCategory(null)}
-              className="mt-3 text-xs font-medium text-[#A8B0AB] hover:text-[#F4F3F0] underline underline-offset-4 transition-colors cursor-pointer"
+          {/* 5 Colored Category Selector Cards (hidden while inside a selected category) */}
+          {!selectedCategory ? (
+            <nav
+              aria-label="Categorias de procedimentos e cursos"
+              className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3"
             >
-              Mostrar todas as categorias
-            </button>
+              {serviceCategories.map((category, index) => {
+                const styles = THEME_STYLES[category.theme];
+                const count = category.displayCount ?? category.items.length;
+                const singular = category.itemUnitSingular ?? 'serviço';
+                const plural = category.itemUnitPlural ?? 'serviços';
+                const isOddLast =
+                  serviceCategories.length % 2 === 1 &&
+                  index === serviceCategories.length - 1;
+
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-expanded={false}
+                    onClick={() => handleCategoryClick(category.id)}
+                    className={`min-h-[72px] sm:min-h-[68px] px-3 sm:px-2.5 py-3 rounded-xl border text-center flex flex-col items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      isOddLast ? 'col-span-2 sm:col-span-1' : ''
+                    } ${styles.focus} ${styles.boxIdle}`}
+                  >
+                    <span className="inline-flex items-center gap-1 text-[15px] sm:text-sm font-semibold leading-tight tracking-[0.01em] whitespace-nowrap">
+                      <span>{category.shortLabel}</span>
+                      <ChevronDown
+                        className="w-3.5 h-3.5 shrink-0 opacity-80"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span
+                      className={`text-[11px] mt-1 tabular-nums whitespace-nowrap ${styles.boxCountIdle}`}
+                    >
+                      {count} {count === 1 ? singular : plural}
+                    </span>
+                    {isOwner && showInlineCounters && (
+                      <span className="mt-1.5 text-[10px] font-semibold tabular-nums text-white/90 bg-black/35 border border-white/15 rounded px-1.5 py-0.5 leading-none">
+                        {getCategoryClickTotal(category.id)} clq
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(null);
+                  setExpandedItemId(null);
+                  setExpandedSubItemId(null);
+                }}
+                className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl border border-[#363D39] bg-[#161918]/95 hover:bg-[#202523] hover:border-[#6E7A73] text-xs font-semibold text-[#E8ECEA] hover:text-white shadow-[0_6px_18px_-6px_rgba(0,0,0,0.65)] transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Voltar às categorias</span>
+              </button>
+            </div>
           )}
         </header>
 
         {/* Direct Procedure Links */}
-        <div className="mt-7 space-y-6">
+        <div className="mt-6 space-y-6">
           {visibleGroups.map((group) => {
             const styles = THEME_STYLES[group.theme];
 
@@ -503,7 +550,7 @@ export default function App() {
               <section key={group.id} aria-labelledby={`group-${group.id}`}>
                 <h2
                   id={`group-${group.id}`}
-                  className={`font-sans text-xs font-semibold tracking-[0.01em] px-1 mb-2 ${styles.heading}`}
+                  className={`font-sans text-xs font-semibold tracking-[0.01em] px-1 mb-2.5 ${styles.heading}`}
                 >
                   {group.label}
                 </h2>

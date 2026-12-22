@@ -3,6 +3,7 @@ export type CategoryTheme =
   | 'rosa'
   | 'marrom'
   | 'amarelo'
+  | 'roxo'
   | 'azul'
   | 'neutro';
 
@@ -405,6 +406,249 @@ export const DIRECT_LINK_GROUPS: DirectLinkGroup[] = [
             href: waLink(
               WA_PARAISO,
               'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Manicure e Pedicure em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'manicure-cidades',
+        title: 'Manicure',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'manicure-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Manicure em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'manicure-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Manicure em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'pedicure-cidades',
+        title: 'Pedicure',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'pedicure-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Pedicure em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'pedicure-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar um horário para Pedicure em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'injetaveis',
+    label: 'Injetáveis',
+    shortLabel: 'Injetáveis',
+    theme: 'roxo',
+    isServiceCategory: true,
+    items: [
+      {
+        id: 'injetaveis-pos-mounjaro-cidades',
+        title: 'Reposição de Vitaminas Pós-Mounjaro',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'injetaveis-pos-mounjaro-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar Reposição de Vitaminas Pós-Mounjaro em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'injetaveis-pos-mounjaro-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar Reposição de Vitaminas Pós-Mounjaro em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'injetaveis-vitamina-d-cidades',
+        title: 'Vitamina D',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'injetaveis-vitamina-d-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina D em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'injetaveis-vitamina-d-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina D em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'injetaveis-vitamina-b12-cidades',
+        title: 'Vitamina B12',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'injetaveis-vitamina-b12-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina B12 em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'injetaveis-vitamina-b12-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina B12 em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'injetaveis-vitamina-c-cidades',
+        title: 'Vitamina C',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'injetaveis-vitamina-c-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina C em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'injetaveis-vitamina-c-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina C em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'injetaveis-vitamina-k2-cidades',
+        title: 'Vitamina K2',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'injetaveis-vitamina-k2-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina K2 em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'injetaveis-vitamina-k2-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Vitamina K2 em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'injetaveis-zinco-cidades',
+        title: 'Zinco',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'injetaveis-zinco-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Zinco em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'injetaveis-zinco-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Zinco em Paraíso do Tocantins.'
+            ),
+            actionLabel: 'Agendar',
+          },
+        ],
+      },
+      {
+        id: 'injetaveis-magnesio-cidades',
+        title: 'Magnésio',
+        hint: 'Palmas · Paraíso',
+        actionLabel: 'Escolher cidade',
+        subItems: [
+          {
+            id: 'injetaveis-magnesio-palmas',
+            title: 'Palmas (TO)',
+            href: waLink(
+              WA_PALMAS_PORTO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Magnésio em Palmas.'
+            ),
+            actionLabel: 'Agendar',
+          },
+          {
+            id: 'injetaveis-magnesio-paraiso',
+            title: 'Paraíso (TO)',
+            href: waLink(
+              WA_PARAISO,
+              'Olá, tudo bem? Vim pelo Instagram e gostaria de agendar aplicação de Magnésio em Paraíso do Tocantins.'
             ),
             actionLabel: 'Agendar',
           },

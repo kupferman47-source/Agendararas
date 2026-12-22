@@ -35,6 +35,7 @@ const THEME_BAR_COLOR: Record<CategoryTheme, string> = {
   rosa: 'bg-[#D67895]',
   marrom: 'bg-[#C99B74]',
   amarelo: 'bg-[#DFBC54]',
+  roxo: 'bg-[#9D7AD9]',
   azul: 'bg-[#66A3DE]',
   neutro: 'bg-[#8F9A94]',
 };
@@ -44,6 +45,7 @@ const THEME_DOT_COLOR: Record<CategoryTheme, string> = {
   rosa: 'bg-[#DE8AA4]',
   marrom: 'bg-[#D7AB86]',
   amarelo: 'bg-[#E5C45C]',
+  roxo: 'bg-[#AE8EE6]',
   azul: 'bg-[#78B0E6]',
   neutro: 'bg-[#A8B0AB]',
 };
